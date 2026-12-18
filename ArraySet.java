@@ -15,6 +15,7 @@
  * isSupersetOf can call isSubsetOf, and so on.
  */
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class ArraySet<E> {
 
@@ -41,8 +42,8 @@ public class ArraySet<E> {
     }
 
     /** Puts every value in WITHOUT checking for duplicates.  GIVEN, for the
-     *  tester only: it lets Parts A2 and A3 be marked even if your add is not
-     *  finished.  Do not call it yourself. */
+     * tester only: it lets Parts A2 and A3 be marked even if your add is not
+     * finished.  Do not call it yourself. */
     @SafeVarargs
     public final void load(E... values) {
         for (E v : values) items.add(v);
@@ -62,31 +63,51 @@ public class ArraySet<E> {
 
     /** True if value is in the set.  Compare with equals, never ==. */
     public boolean contains(E value) {
-        throw new UnsupportedOperationException("contains: not written yet");
+        for (int i = 0; i < items.size(); i++) {
+            if (Objects.equals(items.get(i), value)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Adds value unless it is already there.
-     *  Returns true if the set changed, false if value was already in it. */
+     * Returns true if the set changed, false if value was already in it. */
     public boolean add(E value) {
-        throw new UnsupportedOperationException("add: not written yet");
+        if (contains(value)) {
+            return false;
+        }
+        items.add(value);
+        return true;
     }
 
     /** Removes value if it is there.
-     *  Returns true if the set changed, false if value was not in it. */
+     * Returns true if the set changed, false if value was not in it. */
     public boolean remove(E value) {
-        throw new UnsupportedOperationException("remove: not written yet");
+        for (int i = 0; i < items.size(); i++) {
+            if (Objects.equals(items.get(i), value)) {
+                items.remove(i);
+                return true;
+            }
+        }
+        return false;
     }
 
     // ================================================================ PART A2
 
     /** True if EVERY element of this set is also in other. */
     public boolean isSubsetOf(ArraySet<E> other) {
-        throw new UnsupportedOperationException("isSubsetOf: not written yet");
+        for (int i = 0; i < items.size(); i++) {
+            if (!other.contains(items.get(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** True if EVERY element of other is also in this set. */
     public boolean isSupersetOf(ArraySet<E> other) {
-        throw new UnsupportedOperationException("isSupersetOf: not written yet");
+        return other.isSubsetOf(this);
     }
 
     // ================================================================ PART A3
@@ -94,23 +115,53 @@ public class ArraySet<E> {
 
     /** Everything that is in this set, in other, or in both. */
     public ArraySet<E> union(ArraySet<E> other) {
-        throw new UnsupportedOperationException("union: not written yet");
+        ArraySet<E> result = new ArraySet<E>();
+        for (int i = 0; i < items.size(); i++) {
+            result.add(items.get(i));
+        }
+        for (int i = 0; i < other.items.size(); i++) {
+            result.add(other.items.get(i));
+        }
+        return result;
     }
 
     /** Only what is in BOTH sets. */
     public ArraySet<E> intersection(ArraySet<E> other) {
-        throw new UnsupportedOperationException("intersection: not written yet");
+        ArraySet<E> result = new ArraySet<E>();
+        for (int i = 0; i < items.size(); i++) {
+            E current = items.get(i);
+            if (other.contains(current)) {
+                result.add(current);
+            }
+        }
+        return result;
     }
 
     /** What is in this set but NOT in other. */
     public ArraySet<E> difference(ArraySet<E> other) {
-        throw new UnsupportedOperationException("difference: not written yet");
+        ArraySet<E> result = new ArraySet<E>();
+        for (int i = 0; i < items.size(); i++) {
+            E current = items.get(i);
+            if (!other.contains(current)) {
+                result.add(current);
+            }
+        }
+        return result;
     }
 
     // ================================================================ EXTENSION
     // Not marked.  Everything in exactly ONE of the two sets.
 
     public ArraySet<E> symmetricDifference(ArraySet<E> other) {
-        throw new UnsupportedOperationException("extension: symmetricDifference not written yet");
+        ArraySet<E> result = new ArraySet<E>();
+        ArraySet<E> onlyInThis = this.difference(other);
+        ArraySet<E> onlyInOther = other.difference(this);
+        for (int i = 0; i < onlyInThis.items.size(); i++) {
+            result.add(onlyInThis.items.get(i));
+        }
+        for (int i = 0; i < onlyInOther.items.size(); i++) {
+            result.add(onlyInOther.items.get(i));
+        }
+        return result;
     }
 }
